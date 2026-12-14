@@ -303,31 +303,6 @@
       background: var(--bg-surface);
     }
 
-    .city-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 7px;
-    }
-
-    .chip-btn {
-      border: 1px solid var(--border-color);
-      background: var(--bg-tertiary);
-      color: var(--text-secondary);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .chip-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
     .search-results {
       margin-top: 6px;
       border: 1px solid var(--border-color);
@@ -448,7 +423,6 @@
       flex-shrink: 0;
     }
 
-    /* MAP AREA */
     .map-wrapper {
       flex: 1;
       position: relative;
@@ -570,7 +544,6 @@
       text-overflow: ellipsis;
     }
 
-    /* TIMELINE */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -615,7 +588,6 @@
       border-left-style: dashed;
     }
 
-    /* CUSTOM MARKERS */
     .custom-pin {
       width: 32px;
       height: 32px;
@@ -677,7 +649,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
-    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -820,7 +791,7 @@
           <div class="brand-icon">🧭</div>
           <div>
             <div class="brand-title">RouteSmart GR</div>
-            <div class="brand-sub" id="gpsStatusText">Έτοιμο</div>
+            <div class="brand-sub" id="gpsStatusText">Αναμονή GPS...</div>
           </div>
         </div>
         <div class="header-actions">
@@ -839,31 +810,22 @@
         <div class="tab-panel active" id="tab-setup">
           <div class="card">
             <div class="card-title">
-              <span>1. Αφετηρία (A) & Πόλη Προορισμού</span>
+              <span>1. Αφετηρία (A) & Περιοχή</span>
               <div style="display:flex; gap:4px;">
-                <button class="btn btn-secondary btn-sm" id="btnUseGpsOrigin" title="Ορισμός Αφετηρίας από GPS">🎯 GPS</button>
+                <button class="btn btn-secondary btn-sm" id="btnUseGpsOrigin" title="Λήψη Αφετηρίας από GPS">🎯 GPS</button>
                 <button class="btn btn-secondary btn-sm" id="btnPickOriginMap" title="Κλικ στον χάρτη για Αφετηρία">🚩 Χάρτης</button>
               </div>
             </div>
 
             <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:8px;" id="originLabel">
-              🚩 A: Εύοσμος, Θεσσαλονίκη
+              🚩 A: Αναμονή θέσης GPS...
             </div>
 
             <div style="display:flex; gap:6px;">
-              <input type="text" class="input-ctrl" id="citySearchInput" placeholder="Μετάβαση σε πόλη / χωριό (π.χ. Σέρρες, Καβάλα)..." />
+              <input type="text" class="input-ctrl" id="citySearchInput" placeholder="Μετάβαση σε πόλη / κωμόπολη / χωριό..." />
               <button class="btn btn-primary btn-sm" id="btnCitySearch">🔍</button>
             </div>
             <div class="search-results" id="citySearchResults"></div>
-
-            <div class="city-chips">
-              <button class="chip-btn" data-city="Θεσσαλονίκη" data-lat="40.6401" data-lng="22.9444">Θεσσαλονίκη</button>
-              <button class="chip-btn" data-city="Σέρρες" data-lat="41.0849" data-lng="23.5476">Σέρρες</button>
-              <button class="chip-btn" data-city="Καβάλα" data-lat="40.9396" data-lng="24.4015">Καβάλα</button>
-              <button class="chip-btn" data-city="Δράμα" data-lat="41.1528" data-lng="24.1473">Δράμα</button>
-              <button class="chip-btn" data-city="Βέροια" data-lat="40.5244" data-lng="22.2024">Βέροια</button>
-              <button class="chip-btn" data-city="Κιλκίς" data-lat="40.9937" data-lng="22.8754">Κιλκίς</button>
-            </div>
 
             <div style="margin-top:9px; padding-top:8px; border-top:1px dashed var(--border-color); display:flex; align-items:center; justify-content:space-between; gap:8px;">
               <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer;">
@@ -890,7 +852,7 @@
             </div>
             <div id="storesListContainer">
               <div style="text-align:center; padding:18px 8px; color:var(--text-muted); font-size:12.5px;">
-                Δεν υπάρχουν καταστήματα ακόμα.<br/>Επιλέξτε πόλη ή <strong>κάντε κλικ πάνω στον χάρτη</strong> για πινάρισμα.
+                Δεν υπάρχουν καταστήματα ακόμα.<br/>Κάντε <strong>κλικ πάνω στον χάρτη</strong> για προσθήκη.
               </div>
             </div>
           </div>
@@ -1059,10 +1021,10 @@
       "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#64748b"
     ];
 
-    const STORAGE_KEY = "routesmart_gr_v4";
+    const STORAGE_KEY = "routesmart_gr_v5";
 
     const DEFAULT_STATE = {
-      origin: { lat: 40.6685, lng: 22.9125, label: "Εύοσμος, Θεσσαλονίκη" },
+      origin: null,
       useDest: false,
       dest: null,
       stores: [],
@@ -1071,7 +1033,15 @@
       mapProviderIndex: 0
     };
 
-    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let state = {
+      origin: null,
+      useDest: false,
+      dest: null,
+      stores: [],
+      selectedColor: PIN_COLORS[0],
+      darkMode: false,
+      mapProviderIndex: 0
+    };
 
     let map = null;
     let tileLayer = null;
@@ -1106,17 +1076,28 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = {
-            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-            ...parsed,
-            origin: (parsed && parsed.origin && typeof parsed.origin.lat === "number" && typeof parsed.origin.lng === "number")
-              ? parsed.origin
-              : JSON.parse(JSON.stringify(DEFAULT_STATE.origin)),
-            stores: Array.isArray(parsed && parsed.stores) ? parsed.stores : []
-          };
+          state.origin = (parsed && parsed.origin && typeof parsed.origin.lat === "number" && typeof parsed.origin.lng === "number")
+            ? parsed.origin
+            : null;
+          state.useDest = Boolean(parsed && parsed.useDest);
+          state.dest = (parsed && parsed.dest && typeof parsed.dest.lat === "number" && typeof parsed.dest.lng === "number")
+            ? parsed.dest
+            : null;
+          state.stores = Array.isArray(parsed && parsed.stores) ? parsed.stores : [];
+          state.selectedColor = (parsed && parsed.selectedColor) || PIN_COLORS[0];
+          state.darkMode = Boolean(parsed && parsed.darkMode);
+          state.mapProviderIndex = (parsed && typeof parsed.mapProviderIndex === "number") ? parsed.mapProviderIndex : 0;
         }
       } catch (e) {
-        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state = {
+          origin: null,
+          useDest: false,
+          dest: null,
+          stores: [],
+          selectedColor: PIN_COLORS[0],
+          darkMode: false,
+          mapProviderIndex: 0
+        };
       }
     }
 
@@ -1132,9 +1113,12 @@
         return;
       }
 
+      const initialCenter = state.origin ? [state.origin.lat, state.origin.lng] : [39.8, 22.9];
+      const initialZoom = state.origin ? 14 : 7;
+
       map = L.map("map", {
-        center: [state.origin.lat, state.origin.lng],
-        zoom: 13,
+        center: initialCenter,
+        zoom: initialZoom,
         zoomControl: false
       });
 
@@ -1180,12 +1164,20 @@
         attribution: prov.attr,
         maxZoom: 19
       }).addTo(map);
-      document.getElementById("btnMapStyle").textContent = `🗺️ Χάρτης: ${prov.name}`; }  function requestGpsLocation(isInitial = false) { const gpsStatus = document.getElementById("gpsStatusText"); if (!("geolocation" in navigator)) { gpsStatus.textContent = "Χωρίς GPS • Χειροκίνητη αφετηρία"; return; }  gpsStatus.textContent = "Αναζήτηση GPS..."; let settled = false;  const fallbackTimer = setTimeout(() => { if (!settled) { settled = true; gpsStatus.textContent = "GPS αργεί • Χρήση αφετηρίας A"; } }, 4500);  navigator.geolocation.getCurrentPosition( (pos) => { if (settled) return; settled = true; clearTimeout(fallbackTimer); const { latitude, longitude } = pos.coords; gpsStatus.textContent = "GPS Ενεργό • Έτοιμο"; setOrigin(latitude, longitude, "Τρέχουσα θέση GPS"); if (map) { map.setView([latitude, longitude], isInitial && !state.stores.length ? 14 : map.getZoom()); map.invalidateSize(); } }, (err) => { if (settled) return; settled = true; clearTimeout(fallbackTimer); if (err && err.code === 1) { gpsStatus.textContent = "GPS χωρίς άδεια • Ορίστε A στον χάρτη"; } else { gpsStatus.textContent = "GPS μη διαθέσιμο • Χρήση A"; } if (!isInitial) { alert("Δεν ήταν δυνατή η ανάγνωση GPS. Μπορείτε να ορίσετε Αφετηρία (A) με κλικ στον χάρτη ή σύροντας την πινέζα A."); } }, { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 } ); }  function setOrigin(lat, lng, label) { state.origin = { lat, lng, label }; saveState(); renderOriginMarker(); updateOriginDisplay(); }  function updateOriginDisplay() { document.getElementById("originLabel").textContent = `🚩 A: ${state.origin.label}`;
+      document.getElementById("btnMapStyle").textContent = `🗺️ Χάρτης: ${prov.name}`; }  function requestGpsLocation(isInitial = false) { const gpsStatus = document.getElementById("gpsStatusText"); if (!("geolocation" in navigator)) { gpsStatus.textContent = "Χωρίς GPS"; if (!state.origin) { document.getElementById("originLabel").textContent = "🚩 A: Ορίστε Αφετηρία από τον χάρτη"; } return; }  gpsStatus.textContent = "Αναζήτηση GPS..."; let settled = false;  const fallbackTimer = setTimeout(() => { if (!settled) { settled = true; gpsStatus.textContent = "GPS χωρίς σήμα"; if (!state.origin) { document.getElementById("originLabel").textContent = "🚩 A: Δεν εντοπίστηκε GPS (πατήστε «Χάρτης»)"; } } }, 5000);  navigator.geolocation.getCurrentPosition( (pos) => { if (settled) return; settled = true; clearTimeout(fallbackTimer); const { latitude, longitude } = pos.coords; gpsStatus.textContent = "GPS Ενεργό"; setOrigin(latitude, longitude, `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`); if (map) { map.setView([latitude, longitude], isInitial && !state.stores.length ? 14 : map.getZoom()); map.invalidateSize(); } }, (err) => { if (settled) return; settled = true; clearTimeout(fallbackTimer); if (err && err.code === 1) { gpsStatus.textContent = "GPS χωρίς άδεια"; if (!state.origin) { document.getElementById("originLabel").textContent = "🚩 A: Δώστε άδεια GPS ή ορίστε σημείο στον χάρτη"; } } else { gpsStatus.textContent = "GPS μη διαθέσιμο"; if (!state.origin) { document.getElementById("originLabel").textContent = "🚩 A: Ορίστε Αφετηρία στον χάρτη"; } } if (!isInitial) { alert("Δεν ήταν δυνατή η ανάγνωση GPS. Πατήστε «Χάρτης» για να ορίσετε Αφετηρία (A)."); } }, { enableHighAccuracy: false, timeout: 4500, maximumAge: 60000 } ); }  function setOrigin(lat, lng, label) { state.origin = { lat, lng, label }; saveState(); renderOriginMarker(); updateOriginDisplay(); }  function updateOriginDisplay() { const el = document.getElementById("originLabel"); if (state.origin) { el.textContent = `🚩 A: ${state.origin.label}`;
+      } else {
+        el.textContent = "🚩 A: Αναμονή θέσης GPS...";
+      }
     }
 
     function renderOriginMarker() {
       if (!map) return;
-      if (originMarker) map.removeLayer(originMarker);
+      if (originMarker) {
+        map.removeLayer(originMarker);
+        originMarker = null;
+      }
+      if (!state.origin) return;
+
       const icon = L.divIcon({
         className: "",
         html: `<div class="custom-pin" style="background:#2563eb;"><span class="custom-pin-inner">A</span></div>`,
@@ -1193,7 +1185,7 @@
         iconAnchor: [16, 32]
       });
       originMarker = L.marker([state.origin.lat, state.origin.lng], { icon, draggable: true }).addTo(map);
-      originMarker.bindPopup(`<strong>🚩 Αφετηρία (A)</strong><br/>${state.origin.label}<br/><small>Σύρετε την πινέζα για αλλαγή</small>`); originMarker.on("dragend", (e) => { const pos = e.target.getLatLng(); setOrigin(pos.lat, pos.lng, `Αφετηρία (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`); }); }  function setDestination(lat, lng, label) { state.dest = { lat, lng, label }; state.useDest = true; document.getElementById("chkEndPoint").checked = true; document.getElementById("btnPickDestMap").style.display = "inline-flex"; const lbl = document.getElementById("destLabel"); lbl.style.display = "block"; lbl.textContent = `🏁 B: ${label}`;
+      originMarker.bindPopup(`<strong>🚩 Αφετηρία (A)</strong><br/>${state.origin.label}<br/><small>Σύρετε την πινέζα για αλλαγή</small>`); originMarker.on("dragend", (e) => { const pos = e.target.getLatLng(); setOrigin(pos.lat, pos.lng, `Σημείο χάρτη (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`); }); }  function setDestination(lat, lng, label) { state.dest = { lat, lng, label }; state.useDest = true; document.getElementById("chkEndPoint").checked = true; document.getElementById("btnPickDestMap").style.display = "inline-flex"; const lbl = document.getElementById("destLabel"); lbl.style.display = "block"; lbl.textContent = `🏁 B: ${label}`;
       saveState();
       renderDestMarker();
     }
@@ -1241,7 +1233,7 @@
       resBox.innerHTML = `<div class="search-result-item">Αναζήτηση...</div>`;
       resBox.classList.add("open");
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gr&limit=5&q=${encodeURIComponent(q)}`;
+        const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gr&limit=6&q=${encodeURIComponent(q)}`;
         const resp = await fetch(url);
         const data = await resp.json();
         if (!data.length) {
@@ -1264,7 +1256,7 @@
           });
         });
       } catch (err) {
-        resBox.innerHTML = `<div class="search-result-item">Σφάλμα αναζήτησης (offline).</div>`;
+        resBox.innerHTML = `<div class="search-result-item">Σφάλμα αναζήτησης.</div>`;
       }
     }
 
@@ -1437,7 +1429,7 @@
       if (!state.stores.length) {
         listEl.innerHTML = `
           <div style="text-align:center; padding:18px 8px; color:var(--text-muted); font-size:12.5px;">
-            Δεν υπάρχουν καταστήματα ακόμα.<br/>Επιλέξτε πόλη ή <strong>κάντε κλικ πάνω στον χάρτη</strong> για πινάρισμα.
+            Δεν υπάρχουν καταστήματα ακόμα.<br/>Κάντε <strong>κλικ πάνω στον χάρτη</strong> για προσθήκη.
           </div>
         `;
         return;
@@ -1458,4 +1450,181 @@
               </div>
               <div class="store-meta">
                 <span>🕒 ${st.open}–${st.close}</span>
-                <span>⏱️ ${st.duration} λεπτά
+                <span>⏱️ ${st.duration} λεπτά</span>
+              </div>
+            </div>
+            <div class="store-actions">
+              <button class="icon-btn" style="height:26px; padding:0 7px;" onclick="window._editStore('${st.id}')" title="Επεξεργασία">✏️</button>
+              <button class="icon-btn" style="height:26px; padding:0 7px; color:var(--danger);" onclick="window._deleteStore('${st.id}')" title="Διαγραφή μετά την επίσκεψη">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window._editStore = (id) => {
+      const st = state.stores.find((s) => s.id === id);
+      if (st) openStoreModal(st);
+    };
+
+    window._deleteStore = (id) => {
+      deleteStore(id);
+    };
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = (hhmm || "08:00").split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMins) {
+      const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+      const m = String(wrapped % 60).padStart(2, "0");
+      return `${h}:${m}`; }  function buildParkAndWalkClusters(stores, radiusMeters) { const visited = new Set(); const clusters = [];  stores.forEach((st, idx) => { if (visited.has(st.id)) return; const group = [st]; visited.add(st.id);  let added = true; while (added) { added = false; stores.forEach((cand) => { if (visited.has(cand.id)) return; const near = group.some((g) => haversineMeters(g.lat, g.lng, cand.lat, cand.lng) <= radiusMeters); if (near) { group.push(cand); visited.add(cand.id); added = true; } }); }  clusters.push({ id: "cl_" + idx, lat: group.reduce((s, x) => s + x.lat, 0) / group.length, lng: group.reduce((s, x) => s + x.lng, 0) / group.length, stores: group }); });  return clusters; }  function orderClustersSmart(clusters, startLat, startLng, startMins) { const remaining = [...clusters]; const ordered = []; let curLat = startLat; let curLng = startLng; let curTime = startMins;  while (remaining.length) { let bestIdx = 0; let bestScore = Infinity;  remaining.forEach((cl, idx) => { const distM = haversineMeters(curLat, curLng, cl.lat, cl.lng); const travelMins = (distM / 1000 / 32) * 60; const arrival = curTime + travelMins; const earliestOpen = Math.min(...cl.stores.map((s) => timeToMinutes(s.open))); const waitMins = Math.max(0, earliestOpen - arrival); const score = travelMins + waitMins * 1.4; if (score < bestScore) { bestScore = score; bestIdx = idx; } });  const chosen = remaining.splice(bestIdx, 1)[0]; chosen.stores.sort((a, b) => timeToMinutes(a.open) - timeToMinutes(b.open)); ordered.push(chosen);  const distM = haversineMeters(curLat, curLng, chosen.lat, chosen.lng); curTime += (distM / 1000 / 32) * 60 + chosen.stores.reduce((s, x) => s + x.duration, 0); curLat = chosen.lat; curLng = chosen.lng; }  return ordered; }  function clearRouteLayers() { if (map) { routeLayers.forEach((l) => map.removeLayer(l)); } routeLayers = []; document.getElementById("altRouteBanner").classList.remove("visible"); }  async function fetchOsrmRouteWithAlternatives(waypoints) { const coordsStr = waypoints.map((w) => `${w.lng.toFixed(6)},${w.lat.toFixed(6)}`).join(";"); const url = `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson&alternatives=true&steps=false`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("OSRM HTTP error");
+      const data = await resp.json();
+      if (!data.routes || !data.routes.length) throw new Error("No OSRM route");
+      return data.routes;
+    }
+
+    async function optimizeRoute() {
+      if (!state.stores.length) {
+        alert("Προσθέστε τουλάχιστον 1 κατάστημα στον χάρτη πρώτα.");
+        return;
+      }
+
+      const startPt = state.origin || { lat: state.stores[0].lat, lng: state.stores[0].lng };
+
+      clearRouteLayers();
+      const radiusMeters = parseInt(document.getElementById("parkWalkRadiusInput").value, 10) || 250;
+      const trafficFactor = parseFloat(document.getElementById("trafficFactorSelect").value) || 1.2;
+      const startMins = timeToMinutes(document.getElementById("startTimeInput").value);
+
+      const clusters = buildParkAndWalkClusters(state.stores, radiusMeters);
+      const orderedClusters = orderClustersSmart(clusters, startPt.lat, startPt.lng, startMins);
+
+      let counter = 1;
+      const flatOrderedStores = [];
+      orderedClusters.forEach((cl) => {
+        cl.stores.forEach((st) => {
+          st.orderIndex = counter++;
+          flatOrderedStores.push(st);
+        });
+      });
+      state.stores = flatOrderedStores;
+      saveState();
+      renderStores();
+
+      const waypoints = [];
+      if (state.origin) waypoints.push({ lat: state.origin.lat, lng: state.origin.lng });
+      orderedClusters.forEach((cl) => waypoints.push({ lat: cl.lat, lng: cl.lng }));
+      if (state.useDest && state.dest) {
+        waypoints.push({ lat: state.dest.lat, lng: state.dest.lng });
+      }
+
+      let primaryRoute = null;
+      let altRoute = null;
+
+      try {
+        const routes = await fetchOsrmRouteWithAlternatives(waypoints);
+        routes.sort((a, b) => a.duration - b.duration);
+        primaryRoute = routes[0];
+        if (routes.length > 1) altRoute = routes[1];
+        document.getElementById("routingEngineBadge").textContent = "🟢 OSRM Live";
+      } catch (err) {
+        document.getElementById("routingEngineBadge").textContent = "🟠 Offline Εκτίμηση";
+      }
+
+      let totalDriveSec = 0;
+      let totalDistM = 0;
+
+      if (primaryRoute && map) {
+        totalDistM = primaryRoute.distance;
+        totalDriveSec = primaryRoute.duration * trafficFactor;
+
+        if (altRoute) {
+          const altCoords = altRoute.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          const altPoly = L.polyline(altCoords, { color: "#64748b", weight: 5, opacity: 0.75, dashArray: "8, 8" }).addTo(map);
+          routeLayers.push(altPoly);
+
+          const altMid = altCoords[Math.floor(altCoords.length / 2)];
+          const altMins = Math.round((altRoute.duration * trafficFactor) / 60);
+          const bestMins = Math.round(totalDriveSec / 60);
+          const diff = altMins - bestMins;
+
+          const altMarker = L.marker(altMid, {
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="route-alt-label">Εναλλ.: ${altMins} λεπτά (${diff >= 0 ? "+" + diff : diff}')</div>`,
+              iconAnchor: [55, 12]
+            })
+          }).addTo(map);
+          routeLayers.push(altMarker);
+
+          const banner = document.getElementById("altRouteBanner");
+          document.getElementById("bestRouteText").textContent = `✓ Πιο σύντομη: ${bestMins} λεπτά (${(totalDistM / 1000).toFixed(1)} χλμ)`;
+          document.getElementById("altRouteText").textContent = `Άλλη πλευρά: ${altMins} λεπτά (${(altRoute.distance / 1000).toFixed(1)} χλμ)`;
+          banner.classList.add("visible");
+        }
+
+        const bestCoords = primaryRoute.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+        const bestPoly = L.polyline(bestCoords, { color: "#2563eb", weight: 6, opacity: 0.9 }).addTo(map);
+        routeLayers.push(bestPoly);
+
+        const bestMid = bestCoords[Math.floor(bestCoords.length / 2)];
+        const bestMins = Math.round(totalDriveSec / 60);
+        const bestLabel = L.marker(bestMid, {
+          icon: L.divIcon({
+            className: "",
+            html: `<div class="route-time-label">✓ ${bestMins} λεπτά · ${(totalDistM / 1000).toFixed(1)} χλμ</div>`,
+            iconAnchor: [60, 14]
+          })
+        }).addTo(map);
+        routeLayers.push(bestLabel);
+
+        map.fitBounds(bestPoly.getBounds(), { padding: [55, 55] });
+      } else if (map && waypoints.length) {
+        const latlngs = waypoints.map((w) => [w.lat, w.lng]);
+        const poly = L.polyline(latlngs, { color: "#2563eb", weight: 5, dashArray: "6, 6" }).addTo(map);
+        routeLayers.push(poly);
+        for (let i = 1; i < waypoints.length; i++) {
+          const d = haversineMeters(waypoints[i - 1].lat, waypoints[i - 1].lng, waypoints[i].lat, waypoints[i].lng) * 1.25;
+          totalDistM += d;
+          totalDriveSec += (d / 1000 / 32) * 3600 * trafficFactor;
+        }
+        map.fitBounds(poly.getBounds(), { padding: [55, 55] });
+      }
+
+      let currentClock = startMins;
+      let prevLat = startPt.lat;
+      let prevLng = startPt.lng;
+      let timelineHtml = "";
+
+      orderedClusters.forEach((cl, cIdx) => {
+        const legDistM = haversineMeters(prevLat, prevLng, cl.lat, cl.lng) * 1.2;
+        const legDriveMins = Math.max(1, Math.round(((legDistM / 1000 / 32) * 60) * trafficFactor));
+        currentClock += legDriveMins;
+
+        if (cl.stores.length > 1) {
+          if (map) {
+            const pIcon = L.divIcon({
+              className: "",
+              html: `<div style="background:#10b981; color:#fff; border:2px solid #fff; border-radius:6px; padding:2px 6px; font-weight:900; font-size:11px; box-shadow:0 2px 6px rgba(0,0,0,0.3);">🅿️ P${cIdx + 1}</div>`,
+              iconAnchor: [16, 12]
+            });
+            routeLayers.push(L.marker([cl.lat, cl.lng], { icon: pIcon }).addTo(map));
+          }
+
+          timelineHtml += `
+            <div class="timeline-step walk-step">
+              <div style="font-weight:800; color:var(--success); font-size:12.5px;">🅿️ Στάθμευση P${cIdx + 1}
