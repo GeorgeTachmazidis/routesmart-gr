@@ -308,7 +308,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
       background: var(--bg-surface);
-      max-height: 150px;
+      max-height: 170px;
       overflow-y: auto;
       display: none;
     }
@@ -318,7 +318,7 @@
     }
 
     .search-result-item {
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 12px;
       border-bottom: 1px solid var(--border-color);
       cursor: pointer;
@@ -483,6 +483,12 @@
       color: var(--accent);
     }
 
+    .map-pill.active-poi {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+
     .alt-route-banner {
       position: absolute;
       top: 62px;
@@ -623,6 +629,19 @@
       border: 1px solid #ffffff;
       white-space: nowrap;
       pointer-events: none;
+    }
+
+    .poi-dot-marker {
+      background: #059669;
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
     }
 
     .route-time-label {
@@ -810,7 +829,7 @@
         <div class="tab-panel active" id="tab-setup">
           <div class="card">
             <div class="card-title">
-              <span>1. Αφετηρία (A) & Περιοχή</span>
+              <span>1. Αφετηρία (A) & Οδός / Αριθμός</span>
               <div style="display:flex; gap:4px;">
                 <button class="btn btn-secondary btn-sm" id="btnUseGpsOrigin" title="Λήψη Αφετηρίας από GPS">🎯 GPS</button>
                 <button class="btn btn-secondary btn-sm" id="btnPickOriginMap" title="Κλικ στον χάρτη για Αφετηρία">🚩 Χάρτης</button>
@@ -822,10 +841,10 @@
             </div>
 
             <div style="display:flex; gap:6px;">
-              <input type="text" class="input-ctrl" id="citySearchInput" placeholder="Μετάβαση σε πόλη / κωμόπολη / χωριό..." />
-              <button class="btn btn-primary btn-sm" id="btnCitySearch">🔍</button>
+              <input type="text" class="input-ctrl" id="streetSearchInput" placeholder="Οδός & αριθμός (π.χ. Τσιμισκή 45, Θεσσαλονίκη)..." />
+              <button class="btn btn-primary btn-sm" id="btnStreetSearch">🔍</button>
             </div>
-            <div class="search-results" id="citySearchResults"></div>
+            <div class="search-results" id="streetSearchResults"></div>
 
             <div style="margin-top:9px; padding-top:8px; border-top:1px dashed var(--border-color); display:flex; align-items:center; justify-content:space-between; gap:8px;">
               <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer;">
@@ -852,7 +871,7 @@
             </div>
             <div id="storesListContainer">
               <div style="text-align:center; padding:18px 8px; color:var(--text-muted); font-size:12.5px;">
-                Δεν υπάρχουν καταστήματα ακόμα.<br/>Κάντε <strong>κλικ πάνω στον χάρτη</strong> για προσθήκη.
+                Δεν υπάρχουν καταστήματα ακόμα.<br/>Αναζητήστε <strong>οδό & αριθμό</strong>, φέρτε <strong>Καταστήματα Χάρτη</strong> ή κάντε <strong>κλικ στον χάρτη</strong>.
               </div>
             </div>
           </div>
@@ -922,9 +941,10 @@
     <main class="map-wrapper">
       <div class="map-top-bar">
         <div class="map-pill-group">
+          <button class="map-pill" id="btnLoadPois" title="Φόρτωση καταστημάτων/καφέ/μάρκετ της περιοχής στον χάρτη">🏪 Καταστήματα Χάρτη</button>
           <button class="map-pill" id="btnMapStyle" title="Εναλλαγή παρόχου χάρτη">🗺️ Χάρτης: Esri Οδικός</button>
           <button class="map-pill" id="btnDarkMode">🌙 Σκούρος</button>
-          <button class="map-pill" id="btnCenterGps">🎯 Κεντράρισμα GPS</button>
+          <button class="map-pill" id="btnCenterGps">🎯 GPS</button>
         </div>
         <div class="map-pill-group">
           <span class="map-pill" id="routingEngineBadge" style="cursor:default;">🟢 OSRM Έτοιμο</span>
@@ -939,7 +959,7 @@
       <div id="map"></div>
 
       <div class="map-hint-toast" id="mapHintToast">
-        💡 Κάντε κλικ οπουδήποτε στον χάρτη για να προσθέσετε κατάστημα
+        💡 Κλικ στον χάρτη για κατάστημα • «🏪 Καταστήματα Χάρτη» για POIs περιοχής
       </div>
     </main>
   </div>
@@ -1021,7 +1041,7 @@
       "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#64748b"
     ];
 
-    const STORAGE_KEY = "routesmart_gr_v5";
+    const STORAGE_KEY = "routesmart_gr_v6";
 
     const DEFAULT_STATE = {
       origin: null,
@@ -1033,21 +1053,14 @@
       mapProviderIndex: 0
     };
 
-    let state = {
-      origin: null,
-      useDest: false,
-      dest: null,
-      stores: [],
-      selectedColor: PIN_COLORS[0],
-      darkMode: false,
-      mapProviderIndex: 0
-    };
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
     let map = null;
     let tileLayer = null;
     let originMarker = null;
     let destMarker = null;
     let storeMarkers = {};
+    let poiMarkers = [];
     let routeLayers = [];
     let mapClickMode = "store";
     let pendingLatLng = null;
@@ -1089,15 +1102,7 @@
           state.mapProviderIndex = (parsed && typeof parsed.mapProviderIndex === "number") ? parsed.mapProviderIndex : 0;
         }
       } catch (e) {
-        state = {
-          origin: null,
-          useDest: false,
-          dest: null,
-          stores: [],
-          selectedColor: PIN_COLORS[0],
-          darkMode: false,
-          mapProviderIndex: 0
-        };
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
 
@@ -1109,7 +1114,7 @@
 
     function initMap() {
       if (typeof L === "undefined") {
-        document.getElementById("mapHintToast").textContent = "⚠️ Δεν φορτώθηκε το Leaflet (ελέγξτε σύνδεση)";
+        document.getElementById("mapHintToast").textContent = "⚠️ Δεν φορτώθηκε το Leaflet";
         return;
       }
 
@@ -1127,12 +1132,12 @@
 
       map.on("click", (e) => {
         if (mapClickMode === "origin") {
-          setOrigin(e.latlng.lat, e.latlng.lng, `Σημείο χάρτη (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
+          setOrigin(e.latlng.lat, e.latlng.lng, `Σημείο χάρτη (${e.latlng.lat.toFixed(4)},${e.latlng.lng.toFixed(4)})`);
           setMapClickMode("store");
           return;
         }
         if (mapClickMode === "dest") {
-          setDestination(e.latlng.lat, e.latlng.lng, `Προορισμός (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`);
+          setDestination(e.latlng.lat, e.latlng.lng, `Προορισμός (${e.latlng.lat.toFixed(4)},${e.latlng.lng.toFixed(4)})`);
           setMapClickMode("store");
           return;
         }
@@ -1141,9 +1146,7 @@
 
       renderOriginMarker();
       updateOriginDisplay();
-      if (state.useDest && state.dest) {
-        renderDestMarker();
-      }
+      if (state.useDest && state.dest) renderDestMarker();
       renderStores();
 
       setTimeout(() => {
@@ -1164,82 +1167,7 @@
         attribution: prov.attr,
         maxZoom: 19
       }).addTo(map);
-      document.getElementById("btnMapStyle").textContent = `🗺️ Χάρτης: ${prov.name}`;
-    }
-
-    function requestGpsLocation(isInitial = false) {
-      const gpsStatus = document.getElementById("gpsStatusText");
-      if (!("geolocation" in navigator)) {
-        gpsStatus.textContent = "Χωρίς GPS";
-        if (!state.origin) {
-          document.getElementById("originLabel").textContent = "🚩 A: Ορίστε Αφετηρία από τον χάρτη";
-        }
-        return;
-      }
-
-      gpsStatus.textContent = "Αναζήτηση GPS...";
-      let settled = false;
-
-      const fallbackTimer = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          gpsStatus.textContent = "GPS χωρίς σήμα";
-          if (!state.origin) {
-            document.getElementById("originLabel").textContent = "🚩 A: Δεν εντοπίστηκε GPS (πατήστε «Χάρτης»)";
-          }
-        }
-      }, 5000);
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(fallbackTimer);
-          const { latitude, longitude } = pos.coords;
-          gpsStatus.textContent = "GPS Ενεργό";
-          setOrigin(latitude, longitude, `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`);
-          if (map) {
-            map.setView([latitude, longitude], isInitial && !state.stores.length ? 14 : map.getZoom());
-            map.invalidateSize();
-          }
-        },
-        (err) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(fallbackTimer);
-          if (err && err.code === 1) {
-            gpsStatus.textContent = "GPS χωρίς άδεια";
-            if (!state.origin) {
-              document.getElementById("originLabel").textContent = "🚩 A: Δώστε άδεια GPS ή ορίστε σημείο στον χάρτη";
-            }
-          } else {
-            gpsStatus.textContent = "GPS μη διαθέσιμο";
-            if (!state.origin) {
-              document.getElementById("originLabel").textContent = "🚩 A: Ορίστε Αφετηρία στον χάρτη";
-            }
-          }
-          if (!isInitial) {
-            alert("Δεν ήταν δυνατή η ανάγνωση GPS. Πατήστε «Χάρτης» για να ορίσετε Αφετηρία (A).");
-          }
-        },
-        { enableHighAccuracy: false, timeout: 4500, maximumAge: 60000 }
-      );
-    }
-
-    function setOrigin(lat, lng, label) {
-      state.origin = { lat, lng, label };
-      saveState();
-      renderOriginMarker();
-      updateOriginDisplay();
-    }
-
-    function updateOriginDisplay() {
-      const el = document.getElementById("originLabel");
-      if (state.origin) {
-        el.textContent = `🚩 A: ${state.origin.label}`;
-      } else {
-        el.textContent = "🚩 A: Αναμονή θέσης GPS...";
-      }
+      document.getElementById("btnMapStyle").textContent = `🗺️ ${prov.name}`; }  function requestGpsLocation(isInitial = false) { const gpsStatus = document.getElementById("gpsStatusText"); if (!("geolocation" in navigator)) { gpsStatus.textContent = "Χωρίς GPS"; if (!state.origin) document.getElementById("originLabel").textContent = "🚩 A: Ορίστε Αφετηρία από τον χάρτη"; return; }  gpsStatus.textContent = "Αναζήτηση GPS..."; let settled = false;  const fallbackTimer = setTimeout(() => { if (!settled) { settled = true; gpsStatus.textContent = "GPS χωρίς σήμα"; if (!state.origin) document.getElementById("originLabel").textContent = "🚩 A: Ορίστε σημείο στον χάρτη"; } }, 5000);  navigator.geolocation.getCurrentPosition( (pos) => { if (settled) return; settled = true; clearTimeout(fallbackTimer); const { latitude, longitude } = pos.coords; gpsStatus.textContent = "GPS Ενεργό"; setOrigin(latitude, longitude, `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`); if (map) { map.setView([latitude, longitude], isInitial && !state.stores.length ? 15 : map.getZoom()); map.invalidateSize(); } }, (err) => { if (settled) return; settled = true; clearTimeout(fallbackTimer); gpsStatus.textContent = err && err.code === 1 ? "GPS χωρίς άδεια" : "GPS μη διαθέσιμο"; if (!state.origin) document.getElementById("originLabel").textContent = "🚩 A: Ορίστε Αφετηρία στον χάρτη"; if (!isInitial) alert("Δεν ήταν δυνατή η ανάγνωση GPS. Πατήστε «Χάρτης» για να ορίσετε Αφετηρία (A)."); }, { enableHighAccuracy: false, timeout: 4500, maximumAge: 60000 } ); }  function setOrigin(lat, lng, label) { state.origin = { lat, lng, label }; saveState(); renderOriginMarker(); updateOriginDisplay(); }  function updateOriginDisplay() { const el = document.getElementById("originLabel"); el.textContent = state.origin ? `🚩 A: ${state.origin.label}` : "🚩 A: Αναμονή θέσης GPS...";
     }
 
     function renderOriginMarker() {
@@ -1257,21 +1185,7 @@
         iconAnchor: [16, 32]
       });
       originMarker = L.marker([state.origin.lat, state.origin.lng], { icon, draggable: true }).addTo(map);
-      originMarker.bindPopup(`<strong>🚩 Αφετηρία (A)</strong><br/>${state.origin.label}<br/><small>Σύρετε την πινέζα για αλλαγή</small>`);
-      originMarker.on("dragend", (e) => {
-        const pos = e.target.getLatLng();
-        setOrigin(pos.lat, pos.lng, `Σημείο χάρτη (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`);
-      });
-    }
-
-    function setDestination(lat, lng, label) {
-      state.dest = { lat, lng, label };
-      state.useDest = true;
-      document.getElementById("chkEndPoint").checked = true;
-      document.getElementById("btnPickDestMap").style.display = "inline-flex";
-      const lbl = document.getElementById("destLabel");
-      lbl.style.display = "block";
-      lbl.textContent = `🏁 B: ${label}`;
+      originMarker.bindPopup(`<strong>🚩 Αφετηρία (A)</strong><br/>${state.origin.label}`); originMarker.on("dragend", (e) => { const pos = e.target.getLatLng(); setOrigin(pos.lat, pos.lng, `Σημείο χάρτη (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`); }); }  function setDestination(lat, lng, label) { state.dest = { lat, lng, label }; state.useDest = true; document.getElementById("chkEndPoint").checked = true; document.getElementById("btnPickDestMap").style.display = "inline-flex"; const lbl = document.getElementById("destLabel"); lbl.style.display = "block"; lbl.textContent = `🏁 B: ${label}`;
       saveState();
       renderDestMarker();
     }
@@ -1293,7 +1207,7 @@
       destMarker.bindPopup(`<strong>🏁 Τελικός Προορισμός (B)</strong><br/>${state.dest.label}`);
       destMarker.on("dragend", (e) => {
         const pos = e.target.getLatLng();
-        setDestination(pos.lat, pos.lng, `Προορισμός (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`);
+        setDestination(pos.lat, pos.lng, `Προορισμός (${pos.lat.toFixed(4)},${pos.lng.toFixed(4)})`);
       });
     }
 
@@ -1307,44 +1221,155 @@
         hint.textContent = "🏁 Κάντε κλικ στον χάρτη για να ορίσετε τον Τελικό Προορισμό (B)";
         hint.style.background = "#0f172a";
       } else {
-        hint.textContent = "💡 Κάντε κλικ οπουδήποτε στον χάρτη για να προσθέσετε κατάστημα";
+        hint.textContent = "💡 Κλικ στον χάρτη για κατάστημα • «🏪 Καταστήματα Χάρτη» για POIs περιοχής";
         hint.style.background = "rgba(15, 23, 42, 0.9)";
       }
     }
 
-    async function searchCity() {
-      const q = document.getElementById("citySearchInput").value.trim();
+    /* STREET & NUMBER SEARCH */
+    async function searchStreetAddress() {
+      const q = document.getElementById("streetSearchInput").value.trim();
       if (!q) return;
-      const resBox = document.getElementById("citySearchResults");
-      resBox.innerHTML = `<div class="search-result-item">Αναζήτηση...</div>`;
+      const resBox = document.getElementById("streetSearchResults");
+      resBox.innerHTML = `<div class="search-result-item">Αναζήτηση οδού...</div>`;
       resBox.classList.add("open");
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gr&limit=6&q=${encodeURIComponent(q)}`;
+        const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gr&addressdetails=1&limit=6&q=${encodeURIComponent(q)}`;
         const resp = await fetch(url);
         const data = await resp.json();
         if (!data.length) {
-          resBox.innerHTML = `<div class="search-result-item">Δεν βρέθηκαν αποτελέσματα.</div>`;
+          resBox.innerHTML = `<div class="search-result-item">Δεν βρέθηκε οδός/διεύθυνση.</div>`;
           return;
         }
-        resBox.innerHTML = data.map((item) => `
-          <div class="search-result-item" data-lat="${item.lat}" data-lng="${item.lon}">
-            <span>📍 ${item.display_name}</span>
-            <strong>Μετάβαση →</strong>
-          </div>
-        `).join("");
+        resBox.innerHTML = data.map((item) => {
+          const shortTitle = item.display_name.split(",").slice(0, 3).join(", ");
+          return `
+            <div class="search-result-item" data-lat="${item.lat}" data-lng="${item.lon}" data-name="${shortTitle.replace(/"/g, "&quot;")}">
+              <span>🏠 ${item.display_name}</span>
+              <strong>+ Πινάρισμα</strong>
+            </div>
+          `;
+        }).join("");
 
         resBox.querySelectorAll(".search-result-item[data-lat]").forEach((el) => {
           el.addEventListener("click", () => {
             const lat = parseFloat(el.dataset.lat);
             const lng = parseFloat(el.dataset.lng);
-            if (map) map.setView([lat, lng], 14);
+            const name = el.dataset.name;
+            if (map) map.setView([lat, lng], 17);
             resBox.classList.remove("open");
+            openStoreModal({ name, category: "on_the_go_cafe", repId: "", color: state.selectedColor, open: "07:00", close: "21:00", duration: 15 }, { lat, lng });
+            editingStoreId = null;
           });
         });
       } catch (err) {
-        resBox.innerHTML = `<div class="search-result-item">Σφάλμα αναζήτησης.</div>`;
+        resBox.innerHTML = `<div class="search-result-item">Σφάλμα αναζήτησης διεύθυνσης.</div>`;
       }
     }
+
+    /* LOAD REAL OSM STORES / POIS IN CURRENT MAP VIEW */
+    function clearPoiMarkers() {
+      if (map) poiMarkers.forEach((m) => map.removeLayer(m));
+      poiMarkers = [];
+    }
+
+    function mapOsmTagToCategory(tags) {
+      if (tags.shop === "supermarket") return "super_market";
+      if (tags.shop === "convenience" || tags.shop === "mini_market") return "mini_market";
+      if (tags.shop === "kiosk") return "kiosk";
+      if (tags.amenity === "bar" || tags.amenity === "pub") return "bar";
+      if (tags.amenity === "cafe") return "drink_in_cafe";
+      if (tags.amenity === "restaurant") return "dine_in_greek";
+      if (tags.tourism === "hotel") return "hotel";
+      return "other";
+    }
+
+    async function loadMapStoresPois() {
+      if (!map) return;
+      const btn = document.getElementById("btnLoadPois");
+      if (poiMarkers.length) {
+        clearPoiMarkers();
+        btn.classList.remove("active-poi");
+        btn.textContent = "🏪 Καταστήματα Χάρτη";
+        return;
+      }
+
+      const b = map.getBounds();
+      const s = b.getSouth().toFixed(5);
+      const w = b.getWest().toFixed(5);
+      const n = b.getNorth().toFixed(5);
+      const e = b.getEast().toFixed(5);
+
+      btn.textContent = "⏳ Φόρτωση POIs...";
+      const query = `[out:json][timeout:12];(
+        node["name"]["amenity"~"cafe|bar|pub|restaurant"](${s},${w},${n},${e});
+        node["name"]["shop"~"supermarket|convenience|kiosk|bakery|beverages"](${s},${w},${n},${e});
+        node["name"]["tourism"="hotel"](${s},${w},${n},${e});
+      );out body 60;`;
+
+      try {
+        const resp = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: query
+        });
+        const data = await resp.json();
+        const elements = (data && data.elements) || [];
+
+        if (!elements.length) {
+          alert("Δεν βρέθηκαν καταστήματα/POIs σε αυτό το ζουμ. Κάντε zoom in σε μια γειτονιά/δρόμο και ξαναπατήστε.");
+          btn.textContent = "🏪 Καταστήματα Χάρτη";
+          return;
+        }
+
+        elements.forEach((el) => {
+          if (typeof el.lat !== "number" || typeof el.lon !== "number") return;
+          const tags = el.tags || {};
+          const name = tags.name || "Κατάστημα";
+          const catId = mapOsmTagToCategory(tags);
+          const street = tags["addr:street"] ? `${tags["addr:street"]} ${tags["addr:housenumber"] || ""}`.trim() : "";
+
+          const marker = L.marker([el.lat, el.lon], {
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="poi-dot-marker">🏪 ${name.slice(0, 18)}</div>`,
+              iconAnchor: [35, 12]
+            })
+          }).addTo(map);
+
+          marker.bindPopup(`
+            <div>
+              <div style="font-weight:800; font-size:13px;">${name}</div>${street ? `<div style="font-size:11px; color:#475569; margin-top:2px;">📍 ${street}</div>` : ""}
+              <button onclick="window._addPoiAsStore('${name.replace(/'/g, "\\'")}', '${catId}', ${el.lat},${el.lon})"
+                style="margin-top:6px; width:100%; padding:5px 8px; border:none; border-radius:6px; background:#2563eb; color:#fff; font-weight:700; cursor:pointer;">
+                + Προσθήκη στις Στάσεις
+              </button>
+            </div>
+          `);
+
+          poiMarkers.push(marker);
+        });
+
+        btn.classList.add("active-poi");
+        btn.textContent = `🏪 POIs (${poiMarkers.length}) ✕`;
+      } catch (err) {
+        alert("Δεν ήταν δυνατή η φόρτωση καταστημάτων χάρτη αυτή τη στιγμή.");
+        btn.textContent = "🏪 Καταστήματα Χάρτη";
+      }
+    }
+
+    window._addPoiAsStore = (name, catId, lat, lng) => {
+      const cat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+      openStoreModal({
+        name,
+        category: catId,
+        repId: "",
+        color: state.selectedColor,
+        open: cat.open,
+        close: cat.close,
+        duration: cat.dur
+      }, { lat, lng });
+      editingStoreId = null;
+    };
 
     function initFormControls() {
       const catSel = document.getElementById("storeCategorySelect");
@@ -1393,10 +1418,7 @@
         hintBox.textContent = `⚠️ Προσοχή: Για Super Market συνήθως ID < 200 (βάλατε #${repVal})`;
       } else if (cat.idRule === "gt200" && repVal <= 200) {
         hintBox.className = "id-hint-box warn";
-        hintBox.textContent = `⚠️ Προσοχή: Για αυτή την κατηγορία συνήθως ID > 200 (βάλατε #${repVal})`;
-      } else {
-        hintBox.className = "id-hint-box";
-        hintBox.textContent = `✓ Έγκυρος κωδικός πωλητή #${repVal}`;
+        hintBox.textContent = `⚠️ Προσοχή: Για αυτή την κατηγορία συνήθως ID > 200 (βάλατε #${repVal})`; } else { hintBox.className = "id-hint-box"; hintBox.textContent = `✓ Έγκυρος κωδικός πωλητή #${repVal}`;
       }
     }
 
@@ -1404,7 +1426,7 @@
       editingStoreId = store ? store.id : null;
       pendingLatLng = store ? { lat: store.lat, lng: store.lng } : latlng;
 
-      document.getElementById("modalTitleText").textContent = store ? "✏️ Επεξεργασία Καταστήματος" : "➕ Νέο Κατάστημα";
+      document.getElementById("modalTitleText").textContent = store && editingStoreId ? "✏️ Επεξεργασία Καταστήματος" : "➕ Νέο Κατάστημα";
       document.getElementById("storeNameInput").value = store ? store.name : "";
       document.getElementById("storeCategorySelect").value = store ? store.category : "on_the_go_cafe";
       document.getElementById("storeRepIdInput").value = store ? store.repId : "";
@@ -1490,7 +1512,7 @@
           const marker = L.marker([st.lat, st.lng], { icon, draggable: true }).addTo(map);
           marker.bindPopup(`
             <div style="min-width:170px;">
-              <div style="font-weight:800; font-size:13px; margin-bottom:3px;">${displayNum}. ${st.name}</div>
+              <div style="font-weight:800; font-size:13px; margin-bottom:3px;">${displayNum}.${st.name}</div>
               <div style="font-size:11.5px; margin-bottom:4px;">
                 <span style="background:${st.color}; color:#fff; padding:1px 6px; border-radius:4px; font-weight:800;">ID #${st.repId}</span>
                 &nbsp;${catLabel}
@@ -1518,13 +1540,13 @@
       if (!state.stores.length) {
         listEl.innerHTML = `
           <div style="text-align:center; padding:18px 8px; color:var(--text-muted); font-size:12.5px;">
-            Δεν υπάρχουν καταστήματα ακόμα.<br/>Κάντε <strong>κλικ πάνω στον χάρτη</strong> για προσθήκη.
+            Δεν υπάρχουν καταστήματα ακόμα.<br/>Αναζητήστε <strong>οδό & αριθμό</strong>, φέρτε <strong>Καταστήματα Χάρτη</strong> ή κάντε <strong>κλικ στον χάρτη</strong>.
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = state.stores.map((st, idx) => {
+       listEl.innerHTML = state.stores.map((st, idx) => {
         const displayNum = st.orderIndex != null ? st.orderIndex : idx + 1;
         const catObj = CATEGORIES.find((c) => c.id === st.category);
         const catLabel = catObj ? catObj.label.split("(")[0].trim() : st.category;
@@ -1653,9 +1675,7 @@
     }
 
     function clearRouteLayers() {
-      if (map) {
-        routeLayers.forEach((l) => map.removeLayer(l));
-      }
+      if (map) routeLayers.forEach((l) => map.removeLayer(l));
       routeLayers = [];
       document.getElementById("altRouteBanner").classList.remove("visible");
     }
@@ -1701,9 +1721,7 @@
       const waypoints = [];
       if (state.origin) waypoints.push({ lat: state.origin.lat, lng: state.origin.lng });
       orderedClusters.forEach((cl) => waypoints.push({ lat: cl.lat, lng: cl.lng }));
-      if (state.useDest && state.dest) {
-        waypoints.push({ lat: state.dest.lat, lng: state.dest.lng });
-      }
+      if (state.useDest && state.dest) waypoints.push({ lat: state.dest.lat, lng: state.dest.lng });
 
       let primaryRoute = null;
       let altRoute = null;
@@ -1927,6 +1945,8 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
+      document.getElementById("btnLoadPois").addEventListener("click", loadMapStoresPois);
+
       document.getElementById("btnMapStyle").addEventListener("click", () => {
         state.mapProviderIndex = ((state.mapProviderIndex || 0) + 1) % MAP_PROVIDERS.length;
         saveState();
@@ -1970,9 +1990,9 @@
       });
       document.getElementById("btnPickDestMap").addEventListener("click", () => setMapClickMode("dest"));
 
-      document.getElementById("btnCitySearch").addEventListener("click", searchCity);
-      document.getElementById("citySearchInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") searchCity();
+      document.getElementById("btnStreetSearch").addEventListener("click", searchStreetAddress);
+      document.getElementById("streetSearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") searchStreetAddress();
       });
 
       document.getElementById("btnOptimize").addEventListener("click", optimizeRoute);
@@ -2030,6 +2050,7 @@
           localStorage.removeItem(STORAGE_KEY);
           state = JSON.parse(JSON.stringify(DEFAULT_STATE));
           clearRouteLayers();
+          clearPoiMarkers();
           renderOriginMarker();
           updateOriginDisplay();
           renderDestMarker();
